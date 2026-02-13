@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Destinations - Tanzania Safari</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13ec37",
+                        "tz-blue": "#00a3e0",
+                        "tz-yellow": "#fcd116",
+                        "background-light": "#f6f8f6",
+                        "background-dark": "#102213",
+                    },
+                    fontFamily: {
+                        "display": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .ios-blur {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .img-hover-zoom {
+            transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .group:hover .img-hover-zoom {
+            transform: scale(1.08);
+        }
+
+        #toast-container {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            min-width: 300px;
+            background: rgba(16, 34, 19, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(19, 236, 55, 0.2);
+            border-radius: 1.25rem;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            transform: translateX(120%);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            opacity: 0;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(19, 236, 55, 0.1);
+            color: #13ec37;
+        }
+
+        .toast-title {
+            font-weight: 800;
+            font-size: 0.875rem;
+            color: white;
+            display: block;
+        }
+
+        .toast-message {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen">
+    <!-- Header -->
+    <header
+        class="px-6 py-4 fixed top-0 left-0 right-0 z-50 bg-background-light/80 dark:bg-background-dark/80 ios-blur border-b border-primary/10">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="index.html" class="flex items-center gap-2 group">
+                <div
+                    class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
+                    <span class="material-icons text-background-dark text-xl">terrain</span>
+                </div>
+                <span class="font-extrabold text-2xl tracking-tight uppercase">Tanzania<span
+                        class="text-primary">.</span></span>
+            </a>
+            <nav class="hidden md:flex items-center gap-8">
+                <a href="safaris.html"
+                    class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors">Safaris</a>
+                <a href="destinations.html"
+                    class="text-sm font-bold uppercase tracking-widest text-primary">Destinations</a>
+                <a href="about.html"
+                    class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors">About</a>
+                <a href="support.html"
+                    class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors">Support</a>
+                <button
+                    class="bg-primary text-background-dark font-bold px-6 py-2 rounded-xl active:scale-95 transition-transform">Book
+                    Now</button>
+            </nav>
+            <button class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <span class="material-icons">menu</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="pt-32 pb-24">
+        <!-- Title -->
+        <section class="max-w-7xl mx-auto px-6 mb-16 text-center">
+            <span class="text-primary font-bold uppercase tracking-widest text-sm mb-4 inline-block">The Wonders of East
+                Africa</span>
+            <h1 class="text-5xl md:text-6xl font-extrabold mb-6">Legendary <span
+                    class="text-primary italic">Destinations.</span></h1>
+            <p class="text-lg text-slate-400 max-w-2xl mx-auto">Explore the most iconic landscapes on Earth, from the
+                crater floors to the spice islands.</p>
+        </section>
+
+        <!-- Destination Grid -->
+        <section class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+            <!-- Dest 1 -->
+            <div class="group cursor-pointer">
+                <div class="aspect-[4/5] rounded-[3rem] overflow-hidden relative shadow-2xl mb-6">
+                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBy9486vsoRAgXkyO9q9FWj0NkWoEVgWa2gEiHUV7f4hz-Y1_SQ6dXb3O4-9U3NcQfD5SAnTejr9x_ori7YIEN71K6g32dPjOMtsFwzexloJoV_HoW6mjZ44THJlCDN1N9Zr2mIed_2L_JuLKMLxTABs4zqRLlGex9-p-3IeeU5o1uIGSMCWXYMmrDc3p2TLbZL43X5Few7w4k6E-ewjThBFWJBmauFbQVo9NGUDc82abvn-fd8xNJpDqwkYlRjUoeFj3QB6Y3uOUrU"
+                        class="w-full h-full object-cover img-hover-zoom">
+                    <div class="absolute inset-0 bg-gradient-to-t from-background-dark to-transparent opacity-80"></div>
+                    <div class="absolute bottom-10 left-10 right-10">
+                        <h3 class="text-3xl font-extrabold text-white mb-2">Serengeti</h3>
+                        <p class="text-sm text-slate-300">The endless plains of the wild.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Dest 2 -->
+            <div class="group cursor-pointer">
+                <div class="aspect-[4/5] rounded-[3rem] overflow-hidden relative shadow-2xl mb-6">
+                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0XDn0yVEPluSO-Ilmfh9pFFHq0uTqznWuY_GShgi3yIe0n0YB5i9k-2shu9u3EaVkmycG2Njce7nRe_G6pnSvDtGcE8s19RNP7eVKVW_2e9FP1wlmoFW_dyRLGk31SZ1YWWk-lgq29ZiENOLFq0FqQ0e5yYTw38o-Mou8iLziuJ1k0qpfQKr6g44wNVQ1QN4TljZPJd60Q_CW-6CRNMH5P0tgEH4_bovXQaDYgemD5sWjH8EfzaBwaPvP_baaqNt_DVUMG00zS0Wf"
+                        class="w-full h-full object-cover img-hover-zoom">
+                    <div class="absolute inset-0 bg-gradient-to-t from-background-dark to-transparent opacity-80"></div>
+                    <div class="absolute bottom-10 left-10 right-10">
+                        <h3 class="text-3xl font-extrabold text-white mb-2">Zanzibar</h3>
+                        <p class="text-sm text-slate-300">Crystalline waters and spice markets.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Dest 3 -->
+            <div class="group cursor-pointer">
+                <div class="aspect-[4/5] rounded-[3rem] overflow-hidden relative shadow-2xl mb-6">
+                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIsYEfxUT5-lc_hhFYLes4P-niXWdTb3NHE3SOMb5RQaz5Yj_3MimK6QW9JbAFzRX8kIqDqQfgqC80yXnVJbShqCTIEvlqX7XLAmhBJwZuwHMsNaBoiZy3YTAbRo6X84TgVwT_BqI2hUsTucTCi6F5Fhg56c4NtpCuVlxnqYg1jCbaE01VoZabZx3RUVyOJP1u2Tp7ku_p7ZVbI_itBDAfXm77Atu4hKyxRrPP4sxINKGzvRA-7P08JLRFJsRWSo_NF5THXyqToSlo"
+                        class="w-full h-full object-cover img-hover-zoom">
+                    <div class="absolute inset-0 bg-gradient-to-t from-background-dark to-transparent opacity-80"></div>
+                    <div class="absolute bottom-10 left-10 right-10">
+                        <h3 class="text-3xl font-extrabold text-white mb-2">Kilimanjaro</h3>
+                        <p class="text-sm text-slate-300">The roof of Africa.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer same as index -->
+    <footer class="bg-slate-950 text-white pt-24 pb-12 px-6 border-t border-white/5">
+        <div class="max-w-7xl mx-auto text-center md:text-left">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-20">
+                <div>
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
+                            <span class="material-icons text-background-dark">terrain</span>
+                        </div>
+                        <span class="font-extrabold text-2xl tracking-tight uppercase">Tanzania<span
+                                class="text-primary">.</span></span>
+                    </div>
+                </div>
+                <div>
+                    <h5 class="font-bold text-lg mb-6 text-primary">Explore</h5>
+                    <ul class="space-y-4 text-slate-400 text-sm">
+                        <li><a href="safaris.html">Our Safaris</a></li>
+                        <li><a href="destinations.html">Destinations</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-bold text-lg mb-6 text-primary">Organization</h5>
+                    <ul class="space-y-4 text-slate-400 text-sm">
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="support.html">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-white/5 text-slate-500 text-sm">
+                &copy; 2026 Tanzania Safari Tours. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast-container"></div>
+    <script>
+        function showToast(title, message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast show';
+            toast.innerHTML = `<div class="toast-icon">RI</div><div class="toast-content"><span class="toast-title">${title}</span><span class="toast-message">${message}</span></div>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 500); }, 3000);
+        }
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('button, a[href="#"]')) {
+                e.preventDefault();
+                showToast('Action logged', 'Our team handles these requests instantly.');
+            }
+        });
+    </script>
+</body>
+
+</html>

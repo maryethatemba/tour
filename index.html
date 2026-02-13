@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Tanzania Safari - Discover Africa</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13ec37", // Green
+                        "tz-blue": "#00a3e0",
+                        "tz-yellow": "#fcd116",
+                        "background-light": "#f6f8f6",
+                        "background-dark": "#102213",
+                    },
+                    fontFamily: {
+                        "display": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .ios-blur {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .img-hover-zoom {
+            transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .group:hover .img-hover-zoom {
+            transform: scale(1.08);
+        }
+
+        .destination-card {
+            transition: all 0.3s ease;
+        }
+
+        .destination-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(19, 236, 55, 0.5);
+            box-shadow: 0 10px 20px -5px rgba(19, 236, 55, 0.2);
+        }
+
+        /* Toast Styles */
+        #toast-container {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            min-width: 300px;
+            max-width: 400px;
+            background: rgba(16, 34, 19, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(19, 236, 55, 0.2);
+            border-radius: 1.25rem;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            transform: translateX(120%);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            opacity: 0;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .toast-success .toast-icon {
+            background: rgba(19, 236, 55, 0.1);
+            color: #13ec37;
+        }
+
+        .toast-info .toast-icon {
+            background: rgba(0, 163, 224, 0.1);
+            color: #00a3e0;
+        }
+
+        .toast-warning .toast-icon {
+            background: rgba(252, 209, 22, 0.1);
+            color: #fcd116;
+        }
+
+        .toast-content {
+            flex-grow: 1;
+        }
+
+        .toast-title {
+            font-weight: 800;
+            font-size: 0.875rem;
+            color: white;
+            display: block;
+            margin-bottom: 0.125rem;
+        }
+
+        .toast-message {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.4;
+        }
+
+        @keyframes toast-progress {
+            from {
+                width: 100%;
+            }
+
+            to {
+                width: 0%;
+            }
+        }
+
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: #13ec37;
+            border-radius: 0 0 0 1.25rem;
+            animation: toast-progress linear forwards;
+        }
+    </style>
+    <style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen">
+    <!-- Status Bar Spacer (iOS Style) -->
+    <div class="h-12 w-full"></div>
+    <!-- Header / Navigation -->
+    <header
+        class="px-6 py-4 fixed top-0 left-0 right-0 z-50 bg-background-light/80 dark:bg-background-dark/80 ios-blur border-b border-primary/10 transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="#" class="flex items-center gap-2 group">
+                <div
+                    class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20 group-hover:scale-110 transition-transform">
+                    <span class="material-icons text-background-dark text-xl">terrain</span>
+                </div>
+                <span class="font-extrabold text-2xl tracking-tight uppercase">Tanzania<span
+                        class="text-primary">.</span></span>
+            </a>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden md:flex items-center gap-8">
+                <a href="safaris.html"
+                    class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors">Safaris</a>
+                <a href="destinations.html"
+                    class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors">Destinations</a>
+                <a href="about.html"
+                    class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors">About</a>
+                <a href="support.html"
+                    class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors">Support</a>
+                <button
+                    class="bg-primary text-background-dark font-bold px-6 py-2 rounded-xl active:scale-95 transition-transform shadow-lg shadow-primary/20">
+                    Book Now
+                </button>
+            </nav>
+
+            <!-- Mobile Menu Toggle -->
+            <button
+                class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 dark:bg-primary/20 text-primary">
+                <span class="material-icons">menu</span>
+            </button>
+        </div>
+    </header>
+    <main class="pb-24">
+        <!-- Hero Section -->
+        <section class="relative pt-24 md:pt-32 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div
+                    class="relative h-[500px] md:h-[650px] rounded-[2rem] md:rounded-[3rem] overflow-hidden shadow-2xl group">
+                    <img alt="Serengeti Lion" class="w-full h-full object-cover img-hover-zoom"
+                        style="object-position: 50% 30%;" data-alt="A majestic lion standing in the Serengeti savanna"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuCf0Sqr421w9yrvnzlYbQSSwd6NL4mD-l3FUlnQ2ZUpzogYw49ejCxUWGTy-_IPAI40nZsMeIyhdThEE45rqYvlX3k70rVWNv0S2lP4vr_WNKydniqkchq_8RgdJX5gi-Ucv2Is-enS-qcD1IB2PEYBnA-jB99njQPOYy6yqDm-ivEgX0UUgfZmJsPh5MSKJTSf-TBJ81iOUIHZYxDcxq09WKu8vk_hbTfKqJDlfQ_ON5IauNLYPDUUZctpLBA63IucnOZQYcIwSoTv" />
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-background-dark via-background-dark/30 to-transparent">
+                    </div>
+
+                    <div class="absolute bottom-0 left-0 p-8 md:p-16 w-full lg:w-2/3 text-left">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span
+                                class="bg-tz-blue/90 text-white text-[10px] md:text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest inline-block shadow-lg">Premium
+                                Experience</span>
+                            <span
+                                class="bg-primary/90 text-background-dark text-[10px] md:text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest inline-block shadow-lg">Live
+                                the Dream</span>
+                        </div>
+                        <h1 class="text-5xl md:text-7xl font-extrabold text-white leading-[1.1] mb-6 drop-shadow-2xl">
+                            Discover the Soul <br class="hidden md:block" />of <span
+                                class="text-primary italic">Africa.</span>
+                        </h1>
+                        <p class="text-lg text-white/80 mb-8 max-w-xl font-medium leading-relaxed">Experience the
+                            majesty of the Tanzanian wilderness with the official tourism partner. Tailor-made safaris
+                            for life-long memories.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <button
+                                class="bg-primary text-background-dark font-extrabold px-8 py-4 rounded-2xl flex items-center gap-3 active:scale-95 transition-all shadow-xl shadow-primary/30 hover:shadow-primary/50">
+                                Explore Safaris
+                                <span class="material-icons">arrow_right_alt</span>
+                            </button>
+                            <button
+                                class="bg-white/10 ios-blur border border-white/20 text-white font-extrabold px-8 py-4 rounded-2xl flex items-center gap-3 active:scale-95 transition-all hover:bg-white/20">
+                                Watch Film
+                                <span class="material-icons text-primary">play_circle</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Trust Bar -->
+        <section class="max-w-7xl mx-auto px-6 py-12 md:py-20">
+            <div
+                class="flex flex-wrap justify-between items-center gap-8 opacity-70 grayscale hover:grayscale-0 transition-all duration-700">
+                <span
+                    class="text-xl md:text-2xl font-black italic tracking-tighter uppercase whitespace-nowrap">WildLife
+                    Trust</span>
+                <span
+                    class="text-xl md:text-2xl font-black italic tracking-tighter uppercase whitespace-nowrap">EcoParks</span>
+                <span
+                    class="text-xl md:text-2xl font-black italic tracking-tighter uppercase whitespace-nowrap">TourismBoard</span>
+                <span
+                    class="text-xl md:text-2xl font-black italic tracking-tighter uppercase whitespace-nowrap">SafariAssoc</span>
+                <span
+                    class="text-xl md:text-2xl font-black italic tracking-tighter uppercase whitespace-nowrap">NaturePlus</span>
+            </div>
+        </section>
+
+        <!-- Quick Search -->
+        <section class="px-6 mb-20 scroll-mt-24" id="search">
+            <div
+                class="max-w-4xl mx-auto bg-white/5 dark:bg-primary/5 border border-primary/10 rounded-[2rem] p-4 md:p-6 flex flex-col md:flex-row items-center gap-4 shadow-2xl ios-blur">
+                <div class="flex items-center gap-4 w-full">
+                    <span class="material-icons text-primary/60 text-2xl">search</span>
+                    <input
+                        class="bg-transparent border-none focus:ring-0 text-lg font-medium w-full text-slate-300 placeholder:text-slate-600"
+                        placeholder="Where do you want to go?" type="text" />
+                </div>
+                <div class="h-10 w-[1px] bg-primary/20 hidden md:block"></div>
+                <div class="flex items-center gap-4 w-full px-2">
+                    <span class="material-icons text-primary/60 text-2xl">event</span>
+                    <span class="text-lg font-medium text-slate-400">Add Date</span>
+                </div>
+                <button
+                    class="w-full md:w-auto px-8 py-4 bg-primary rounded-2xl text-background-dark font-extrabold hover:scale-105 active:scale-95 transition-all shadow-lg shadow-primary/20 whitespace-nowrap">
+                    Search
+                </button>
+            </div>
+        </section>
+        <!-- Why Choose Us -->
+        <section class="max-w-7xl mx-auto px-6 py-20">
+            <div class="text-center mb-16">
+                <span class="text-primary font-bold uppercase tracking-widest text-sm mb-4 inline-block">The Tanzania
+                    Difference</span>
+                <h2 class="text-4xl md:text-5xl font-extrabold mb-6">Why Journey With Us?</h2>
+                <div class="h-1.5 w-24 bg-tz-yellow mx-auto rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div
+                    class="bg-white/5 dark:bg-slate-900/20 p-8 rounded-[2rem] border border-white/5 hover:border-primary/20 transition-all group">
+                    <div
+                        class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:bg-primary group-hover:text-background-dark transition-all">
+                        <span class="material-icons text-3xl">verified_user</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Certified Experts</h3>
+                    <p class="text-slate-400 leading-relaxed">Our guides are TTB certified with over 15 years of
+                        experience in the African savanna.</p>
+                </div>
+                <div
+                    class="bg-white/5 dark:bg-slate-900/20 p-8 rounded-[2rem] border border-white/5 hover:border-primary/20 transition-all group">
+                    <div
+                        class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:bg-primary group-hover:text-background-dark transition-all">
+                        <span class="material-icons text-3xl">eco</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Eco-Friendly Safaris</h3>
+                    <p class="text-slate-400 leading-relaxed">We prioritize conservation and sustainable tourism to
+                        protect Tanzania's natural heritage.</p>
+                </div>
+                <div
+                    class="bg-white/5 dark:bg-slate-900/20 p-8 rounded-[2rem] border border-white/5 hover:border-primary/20 transition-all group">
+                    <div
+                        class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:bg-primary group-hover:text-background-dark transition-all">
+                        <span class="material-icons text-3xl">hotel</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Luxury Lodging</h3>
+                    <p class="text-slate-400 leading-relaxed">Each package includes hand-picked luxury stays that blend
+                        comfort with authentic wild vibes.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Destination Categories -->
+        <section class="max-w-7xl mx-auto px-6 py-20" id="destinations">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+                <div>
+                    <span class="text-primary font-bold uppercase tracking-widest text-sm mb-3 inline-block">Discover
+                        Africa</span>
+                    <h2 class="text-4xl font-extrabold">Top Destinations</h2>
+                    <div class="h-1 w-20 bg-tz-yellow mt-2 rounded-full"></div>
+                </div>
+                <button
+                    class="bg-white/5 hover:bg-white/10 px-6 py-3 rounded-xl text-primary text-sm font-bold transition-all border border-white/5 leading-none">
+                    Explore All Destinations
+                </button>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 md:gap-8">
+                <!-- Dest 1 -->
+                <div class="flex flex-col items-center gap-4 group">
+                    <div
+                        class="w-full aspect-square rounded-[2.5rem] overflow-hidden border-2 border-primary/10 destination-card shadow-lg">
+                        <img alt="Serengeti" class="w-full h-full object-cover img-hover-zoom"
+                            data-alt="Vast grassy plains of the Serengeti"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBy9486vsoRAgXkyO9q9FWj0NkWoEVgWa2gEiHUV7f4hz-Y1_SQ6dXb3O4-9U3NcQfD5SAnTejr9x_ori7YIEN71K6g32dPjOMtsFwzexloJoV_HoW6mjZ44THJlCDN1N9Zr2mIed_2L_JuLKMLxTABs4zqRLlGex9-p-3IeeU5o1uIGSMCWXYMmrDc3p2TLbZL43X5Few7w4k6E-ewjThBFWJBmauFbQVo9NGUDc82abvn-fd8xNJpDqwkYlRjUoeFj3QB6Y3uOUrU" />
+                    </div>
+                    <span
+                        class="text-sm font-bold uppercase tracking-widest opacity-70 group-hover:text-primary transition-colors">Serengeti</span>
+                </div>
+                <!-- Dest 2 -->
+                <div class="flex flex-col items-center gap-4 group">
+                    <div
+                        class="w-full aspect-square rounded-[2.5rem] overflow-hidden border-2 border-tz-blue/10 destination-card shadow-lg">
+                        <img alt="Zanzibar" class="w-full h-full object-cover img-hover-zoom"
+                            data-alt="Turquoise waters of Zanzibar beach"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0XDn0yVEPluSO-Ilmfh9pFFHq0uTqznWuY_GShgi3yIe0n0YB5i9k-2shu9u3EaVkmycG2Njce7nRe_G6pnSvDtGcE8s19RNP7eVKVW_2e9FP1wlmoFW_dyRLGk31SZ1YWWk-lgq29ZiENOLFq0FqQ0e5yYTw38o-Mou8iLziuJ1k0qpfQKr6g44wNVQ1QN4TljZPJd60Q_CW-6CRNMH5P0tgEH4_bovXQaDYgemD5sWjH8EfzaBwaPvP_baaqNt_DVUMG00zS0Wf" />
+                    </div>
+                    <span
+                        class="text-sm font-bold uppercase tracking-widest opacity-70 group-hover:text-tz-blue transition-colors">Zanzibar</span>
+                </div>
+                <!-- Dest 3 -->
+                <div class="flex flex-col items-center gap-4 group">
+                    <div
+                        class="w-full aspect-square rounded-[2.5rem] overflow-hidden border-2 border-primary/10 destination-card shadow-lg">
+                        <img alt="Kilimanjaro" class="w-full h-full object-cover img-hover-zoom"
+                            data-alt="Snow capped peak of Mount Kilimanjaro"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIsYEfxUT5-lc_hhFYLes4P-niXWdTb3NHE3SOMb5RQaz5Yj_3MimK6QW9JbAFzRX8kIqDqQfgqC80yXnVJbShqCTIEvlqX7XLAmhBJwZuwHMsNaBoiZy3YTAbRo6X84TgVwT_BqI2hUsTucTCi6F5Fhg56c4NtpCuVlxnqYg1jCbaE01VoZabZx3RUVyOJP1u2Tp7ku_p7ZVbI_itBDAfXm77Atu4hKyxRrPP4sxINKGzvRA-7P08JLRFJsRWSo_NF5THXyqToSlo" />
+                    </div>
+                    <span
+                        class="text-sm font-bold uppercase tracking-widest opacity-70 group-hover:text-primary transition-colors">Kili</span>
+                </div>
+                <!-- Dest 4 -->
+                <div class="flex flex-col items-center gap-4 group">
+                    <div
+                        class="w-full aspect-square rounded-[2.5rem] overflow-hidden border-2 border-primary/10 destination-card shadow-lg">
+                        <img alt="Ngorongoro" class="w-full h-full object-cover img-hover-zoom"
+                            data-alt="The lush Ngorongoro crater landscape"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCBC0En2zeJSi8kLDwT6yI5UI1D4NZozadJK6kzveKh3nMQm72INRdBte_2Kr0D9Y6zcbgspbah7CvjFbkqOIUowdZMcy-jbT5US9p_N-29KH8Wg4b2caZt6AEIS580tYb73Sq8tALzbUls-94v-0NzLcFRMQlanew1HsUBsMXO7mIeB4MmP8DAkcw6mhr5PFiUlWYxmDtxlMe9f3BVLIELDMp7ZkgH_Dxdq9wMDHSlueEi2WDco2Ra1acqcPe02-ErlpfoNPOCSbFG" />
+                    </div>
+                    <span
+                        class="text-sm font-bold uppercase tracking-widest opacity-70 group-hover:text-primary transition-colors">Ngorongoro</span>
+                </div>
+                <!-- Dest 5 -->
+                <div class="flex flex-col items-center gap-4 group">
+                    <div
+                        class="w-full aspect-square rounded-[2.5rem] overflow-hidden border-2 border-primary/10 destination-card shadow-lg">
+                        <img alt="Tarangire" class="w-full h-full object-cover img-hover-zoom"
+                            data-alt="Baobab trees in Tarangire national park"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuAE6HKowQZjPW3sxAVl-gxjB0n21gSGy9Xa0Ryuy4moTxLLBYFAB6ADrw3l-IaIefMrVqEATnKuv9jiiMhVeHM4P1OD5b5FBNrFx5IiEdZQEiC-HBT4lj0sES7fdj_cnG0443wZw77QNIbVDB9phBpeq3tJDay3o0rCQ2Qdq9WtzrfK3UzBcrgjfTFUwcFZZdD4r0nk9W6YDQ_qF7seqTiWaaICVsP1NZ-eWsMdThftTEXiVQvaLYQiPask6Et02rD1H8UBJRSZHAjA" />
+                    </div>
+                    <span
+                        class="text-sm font-bold uppercase tracking-widest opacity-70 group-hover:text-primary transition-colors">Tarangire</span>
+                </div>
+            </div>
+        </section>
+        <!-- Featured Safari Packages -->
+        <section class="max-w-7xl mx-auto px-6 py-20" id="packages">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+                <div>
+                    <span class="text-primary font-bold uppercase tracking-widest text-sm mb-3 inline-block">Curated
+                        Journeys</span>
+                    <h2 class="text-4xl font-extrabold">Safari Packages</h2>
+                    <div class="h-1 w-20 bg-tz-yellow mt-2 rounded-full"></div>
+                </div>
+                <div class="flex gap-4">
+                    <button
+                        class="bg-primary/20 text-primary px-4 py-2 rounded-lg text-sm font-bold border border-primary/10">All-Inclusive</button>
+                    <button
+                        class="bg-white/5 text-slate-400 px-4 py-2 rounded-lg text-sm font-bold border border-white/10">Adventure</button>
+                    <button
+                        class="bg-white/5 text-slate-400 px-4 py-2 rounded-lg text-sm font-bold border border-white/10">Luxury</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Package Card 1 -->
+                <div
+                    class="bg-white dark:bg-slate-900/40 rounded-[2.5rem] overflow-hidden border border-white/5 shadow-2xl group flex flex-col md:flex-row h-full">
+                    <div class="relative w-full md:w-2/5 h-64 md:h-auto overflow-hidden">
+                        <img alt="Big Five Safari" class="w-full h-full object-cover img-hover-zoom"
+                            style="object-position: 50% 40%;" data-alt="Jeep on safari observing wildlife"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRFbDoGFEsJFOMZl40Ieik4E-uoaWOn6Kw2xKJ9qqVs7NxLpcxMi4YWSnWAIbVo1HKo7ryK6CrA9Q7jjD3kc0hUkCuA9NfF06hE_ZUD-93NHuZXCgqVV6MYZ3to2xNrGfSIe2Df4nqOb39aZJhOpVAyRwM8u--Zb87lAVut0CE835_P3dlD6YfRpx9BadxWZnEzJ3VHmPjKwrpOzD59jx3XwaJc0X8tINPmy4ejam5Co1xPcuDgVCweDa4H4Mf8byoPZaFgmoJTM2o" />
+                        <div
+                            class="absolute top-6 left-6 bg-primary text-background-dark font-black text-[10px] px-4 py-1.5 rounded-full uppercase tracking-widest shadow-lg">
+                            Best Seller</div>
+                    </div>
+                    <div class="p-8 flex-1 flex flex-col justify-between text-left">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <div
+                                    class="flex items-center gap-1 bg-background-dark/30 px-3 py-1 rounded-full border border-white/5">
+                                    <span class="material-icons text-tz-yellow text-sm">star</span>
+                                    <span class="text-xs font-bold">4.9</span>
+                                    <span class="text-[10px] opacity-40 ml-1">(2.4k reviews)</span>
+                                </div>
+                                <span class="text-sm font-black text-primary uppercase">Starting at <span
+                                        class="text-lg text-white font-black ml-1">TZS 1.8M</span></span>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-4 leading-tight text-white">Serengeti Big Five Exploration
+                            </h3>
+                            <p class="text-slate-400 text-sm mb-6 leading-relaxed">A deep dive into the heart of the
+                                Serengeti. Witness the Great Migration and spot the elusive Big Five in their natural
+                                habitat.</p>
+                        </div>
+                        <div class="flex items-center justify-between mt-4">
+                            <div class="flex gap-4 text-xs font-bold opacity-60 text-white">
+                                <div class="flex items-center gap-1">
+                                    <span class="material-icons text-base">schedule</span> 5 Days
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span class="material-icons text-base">group</span> Max 6
+                                </div>
+                            </div>
+                            <button
+                                class="bg-primary hover:bg-white text-background-dark font-black px-6 py-3 rounded-xl transition-all shadow-lg shadow-primary/20">
+                                Book Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Package Card 2 -->
+                <div
+                    class="bg-white dark:bg-slate-900/40 rounded-[2.5rem] overflow-hidden border border-white/5 shadow-2xl group flex flex-col md:flex-row h-full">
+                    <div class="relative w-full md:w-2/5 h-64 md:h-auto overflow-hidden">
+                        <img alt="Zanzibar Beach" class="w-full h-full object-cover img-hover-zoom"
+                            data-alt="Luxury resort overlooking Zanzibar blue water"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMCDq2KSQQ_jfmj31yWt3alHQkewFbpy7Iv8wlRpwEFCvooQT9XUEK8Bb7OyR911p21fdx8cSYnBy6gXt13Q5FvZhx4L1N6CI3gwPrxeOY_tKTl_CHoe2ijad5Fmqup7nEb6WNE7hT8EmKRJv0HRCRLxrZB4bFlKOCVmoaU5RrOSoRzls_rZ5lqbnpBXEE3V1y-CYPE12fuhdrG933iubcx6NvLNATyiXZQv5sQjVELPOQRi6p8MPirCkm0m62uw4sqyWOy6njp9uj" />
+                        <div
+                            class="absolute top-6 left-6 bg-tz-blue text-white font-black text-[10px] px-4 py-1.5 rounded-full uppercase tracking-widest shadow-lg">
+                            Luxury Stay</div>
+                    </div>
+                    <div class="p-8 flex-1 flex flex-col justify-between text-left">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <div
+                                    class="flex items-center gap-1 bg-background-dark/30 px-3 py-1 rounded-full border border-white/5">
+                                    <span class="material-icons text-tz-yellow text-sm">star</span>
+                                    <span class="text-xs font-bold">5.0</span>
+                                    <span class="text-[10px] opacity-40 ml-1">(1.8k reviews)</span>
+                                </div>
+                                <span class="text-sm font-black text-primary uppercase">Starting at <span
+                                        class="text-lg text-white font-black ml-1">TZS 1.2M</span></span>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-4 leading-tight text-white">Zanzibar Island Bliss Retreat
+                            </h3>
+                            <p class="text-slate-400 text-sm mb-6 leading-relaxed">Relax on the pristine white sands of
+                                Zanzibar. Enjoy world-class diving, spice tours, and the ultimate luxury beach
+                                experience.</p>
+                        </div>
+                        <div class="flex items-center justify-between mt-4">
+                            <div class="flex gap-4 text-xs font-bold opacity-60 text-white">
+                                <div class="flex items-center gap-1">
+                                    <span class="material-icons text-base">schedule</span> 4 Days
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span class="material-icons text-base">hotel</span> All Incl.
+                                </div>
+                            </div>
+                            <button
+                                class="bg-primary hover:bg-white text-background-dark font-black px-6 py-3 rounded-xl transition-all shadow-lg shadow-primary/20">
+                                Book Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TestimonialsSection -->
+        <section class="max-w-7xl mx-auto px-6 py-20 bg-primary/5 rounded-[4rem] mb-20 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -mr-32 -mt-32"></div>
+            <div class="text-center mb-16 relative z-10">
+                <span class="text-primary font-bold uppercase tracking-widest text-sm mb-4 inline-block">Real
+                    Experiences</span>
+                <h2 class="text-4xl md:text-5xl font-extrabold mb-6">Stories from the Wild</h2>
+                <div class="h-1.5 w-24 bg-tz-yellow mx-auto rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative z-10">
+                <div class="bg-background-dark/40 ios-blur p-8 rounded-[2rem] border border-white/5 shadow-xl">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-14 h-14 rounded-full bg-slate-800 border-2 border-primary/20 overflow-hidden">
+                            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9_G_B_S_V_P_T_D_I_S_P_L_Y=s96-c"
+                                alt="User" class="w-full h-full object-cover">
+                        </div>
+                        <div class="text-left">
+                            <h4 class="font-bold text-white">David Miller</h4>
+                            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Safari Explorer
+                            </p>
+                        </div>
+                    </div>
+                    <p class="text-slate-300 italic mb-6 leading-relaxed text-left text-sm">"The Serengeti tour was
+                        life-changing. Our guide, Juma, had an incredible knack for finding the lions! Everything was
+                        seamless."</p>
+                    <div class="flex text-tz-yellow">
+                        <span class="material-icons text-sm">star</span>
+                        <span class="material-icons text-sm">star</span>
+                        <span class="material-icons text-sm">star</span>
+                        <span class="material-icons text-sm">star</span>
+                        <span class="material-icons text-sm">star</span>
+                    </div>
+                </div>
+                <div class="bg-background-dark/40 ios-blur p-8 rounded-[2rem] border border-white/5 shadow-xl">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-14 h-14 rounded-full bg-slate-800 border-2 border-tz-blue/20 overflow-hidden">
+                            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9_G_B_S_V_P_T_D_I_S_P_L_Y=s96-c"
+                                alt="User" class="w-full h-full object-cover">
+                        </div>
+                        <div class="text-left">
+                            <h4 class="font-bold text-white">Sarah Jenkins</h4>
+                            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Nature
+                                Photographer</p>
+                        </div>
+                    </div>
+                    <p class="text-slate-300 italic mb-6 leading-relaxed text-left text-sm">"As a photographer, I needed
+                        specific setups. The team went above and beyond to ensure I got the shots I wanted. Truly
+                        professional."</p>
+                    <div class="flex text-tz-yellow">
+                        <span class="material-icons text-sm">star</span>
+                        <span class="material-icons text-sm">star</span>
+                        <span class="material-icons text-sm">star</span>
+                        <span class="material-icons text-sm">star</span>
+                        <span class="material-icons text-sm">star</span>
+                    </div>
+                </div>
+                <div class="bg-background-dark/40 ios-blur p-8 rounded-[2rem] border border-white/5 shadow-xl">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-14 h-14 rounded-full bg-slate-800 border-2 border-primary/20 overflow-hidden">
+                            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9_G_B_S_V_P_T_D_I_S_P_L_Y=s96-c"
+                                alt="User" class="w-full h-full object-cover">
+                        </div>
+                        <div class="text-left">
+                            <h4 class="font-bold text-white">Mark Wilson</h4>
+                            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Adventurer</p>
+                        </div>
+                    </div>
+                    <p class="text-slate-300 italic mb-6 leading-relaxed text-left text-sm">"The Zanzibar retreat was
+                        the perfect end to our safari. The luxury stay was beyond words. We felt like royalty!"</p>
+                    <div class="flex text-tz-yellow">
+                        <span class="material-icons text-sm">star</span>
+                        <span class="material-icons text-sm">star</span>
+                        <span class="material-icons text-sm">star</span>
+                        <span class="material-icons text-sm">star</span>
+                        <span class="material-icons text-sm">star</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- National Board Trust -->
+        <section class="max-w-7xl mx-auto px-6 mb-20">
+            <div
+                class="bg-primary/5 rounded-[3rem] p-8 md:p-12 border border-primary/10 flex flex-col md:flex-row items-center gap-8 md:gap-16 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-32 h-32 bg-tz-yellow/10 rounded-full blur-3xl -ml-16 -mt-16"></div>
+                <div class="flex-1 text-center md:text-left relative z-10">
+                    <span class="text-tz-yellow font-black uppercase tracking-widest text-xs mb-4 inline-block">Official
+                        Partner</span>
+                    <h4 class="font-extrabold text-3xl md:text-4xl mb-4">Official Tourism Excellence</h4>
+                    <p class="text-lg text-slate-400 leading-relaxed max-w-2xl">We are a fully licensed and recognized
+                        tour operator by the <span class="text-white font-bold">Tanzania Tourism Board (TTB)</span>,
+                        ensuring the highest standards of safety and professional service.</p>
+                </div>
+                <div
+                    class="w-24 h-24 md:w-32 md:h-32 bg-white rounded-full flex items-center justify-center p-4 shadow-2xl relative z-10 hover:scale-110 transition-transform cursor-pointer">
+                    <img alt="TTB Badge" class="w-full h-auto" data-alt="Abstract logo for a national tourism board"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7hP5HRwFMFqPsQRQ3Pf6ne60yeehPD0gIYh_7iqtg1KkE_vnzAyMW-CqaLPXXtU4ya-exxCKLFNLs4mryVyJjZTC_ybO4AJXoPtXCgy5SSSIXy9urGfre0p-34V674ghaJHRpzFL5gLlmqP3EZoCPfPQ0V8AJj4YRqs2gvYbBibz27UZqVtwFz-kX9WH0jUvj2-f_KKVAlpZZN2IWrgllJrKEWhs9c1CWyoOjk1x68SgGPvl6viMcKi68Tn_A_0Tnjtc6lsEWutbZ" />
+                </div>
+            </div>
+        </section>
+        <!-- Interactive Map Teaser -->
+        <section class="px-6 mt-4 group">
+            <div class="relative h-40 rounded-3xl overflow-hidden bg-slate-800 border border-white/5">
+                <img alt="Tanzania Map"
+                    class="w-full h-full object-cover opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-60 transition-all duration-700 img-hover-zoom"
+                    data-alt="A stylized map layout of Tanzania" data-location="Tanzania"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDsMRBi6K977qLlMUkzICUTOIAGNvRJb6QpmfUGNUsY27tKoSLY9lDopzfhgrLuGhHIyF5E3sM7JMmbnUXp6omqga5uwo8laOHsH1eOqZXezxXSuZBnMG1FVMtba89O08Xxtr1HisRs2fGqbLfILGIfWW86NcgO0yD-C8SewD_g1cwXLeCk6jeR5B72-1irYWBrvl3VBvIFJYXYsaf8602ucLwK_C2nH6rZjeDHJM0u2M1wbWuRi6II_qmHT9tDn4mgpkWmCWwYyKba" />
+                <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                    <span class="material-icons text-primary mb-2">location_on</span>
+                    <h3 class="font-bold">Interactive Route Planner</h3>
+                    <p class="text-[10px] opacity-60">Visualize your journey across the parks</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-white pt-24 pb-12 px-6 border-t border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20 text-center md:text-left">
+                <div>
+                    <div class="flex items-center justify-center md:justify-start gap-2 mb-6">
+                        <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
+                            <span class="material-icons text-background-dark">terrain</span>
+                        </div>
+                        <span class="font-extrabold text-2xl tracking-tight uppercase">Tanzania<span
+                                class="text-primary">.</span></span>
+                    </div>
+                    <p class="text-slate-400 leading-relaxed mb-6">
+                        Connecting adventurers with the untamed beauty of East Africa since 2010. Your journey, our
+                        passion.
+                    </p>
+                    <div class="flex items-center justify-center md:justify-start gap-4">
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:text-background-dark transition-all">
+                            <span class="material-icons text-lg">public</span>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:text-background-dark transition-all">
+                            <span class="material-icons text-lg">camera_alt</span>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:text-background-dark transition-all">
+                            <span class="material-icons text-lg">alternate_email</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <h5 class="font-bold text-lg mb-6 text-primary">Explore</h5>
+                    <ul class="space-y-4 text-slate-400">
+                        <li><a href="safaris.html" class="hover:text-white transition-colors">Our Safaris</a></li>
+                        <li><a href="destinations.html" class="hover:text-white transition-colors">Destinations</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Luxury Stay</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Photo Gallery</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h5 class="font-bold text-lg mb-6 text-primary">Organization</h5>
+                    <ul class="space-y-4 text-slate-400">
+                        <li><a href="about.html" class="hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Sustainability</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">TTB Certification</a></li>
+                        <li><a href="support.html" class="hover:text-white transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h5 class="font-bold text-lg mb-6 text-primary">Newsletter</h5>
+                    <p class="text-slate-400 mb-6">Join our wild adventure and get exclusive offers.</p>
+                    <div class="relative">
+                        <input type="email" placeholder="Email address"
+                            class="w-full bg-white/5 border border-white/10 rounded-xl py-4 pr-24 px-6 focus:ring-primary focus:border-primary">
+                        <button
+                            class="absolute right-2 top-2 bottom-2 bg-primary text-background-dark font-bold px-4 rounded-lg active:scale-95 transition-all">
+                            Join
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-slate-500 text-sm font-medium">
+                <p>&copy; 2026 Tanzania Safari Tours. All Rights Reserved.</p>
+                <div class="flex gap-6">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script>
+        function showToast(title, message, type = 'success', duration = 4000) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+
+            const iconMap = {
+                success: 'verified_user',
+                info: 'info',
+                warning: 'report_problem'
+            };
+
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <span class="material-icons">${iconMap[type]}</span>
+                </div>
+                <div class="toast-content">
+                    <span class="toast-title">${title}</span>
+                    <span class="toast-message">${message}</span>
+                </div>
+                <div class="toast-progress" style="animation-duration: ${duration}ms"></div>
+            `;
+
+            container.appendChild(toast);
+
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 100);
+
+            // Remove toast
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 500);
+            }, duration);
+        }
+
+        // Global Click Interceptor
+        document.addEventListener('click', (e) => {
+            const interactive = e.target.closest('button, a[href="#"]');
+            if (interactive) {
+                e.preventDefault();
+
+                const text = interactive.innerText.toLowerCase().trim();
+
+                if (text.includes('book')) {
+                    showToast('Waitlist Joined!', 'Our travel experts will contact you within 24 hours to finalize your safari.', 'success');
+                } else if (text.includes('explore') || text.includes('view') || text.includes('see all')) {
+                    showToast('Loading Destinations...', 'Taking you to the heart of the Tanzanian wild.', 'info');
+                } else if (text.includes('search')) {
+                    showToast('Searching...', 'Finding the most majestic spots based on your preferences.', 'info');
+                } else if (text.includes('join') || text.includes('newsletter')) {
+                    showToast('Adventure Awaits!', 'Thank you for subscribing to our wild updates.', 'success');
+                } else if (text.includes('watch') || text.includes('play')) {
+                    showToast('Starting Film...', 'Prepare for an immersive journey through Tanzania.', 'info');
+                } else {
+                    showToast('Feature Coming Soon', 'We are currently enhancing this experience. Stay tuned!', 'info');
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
